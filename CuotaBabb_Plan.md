@@ -642,8 +642,8 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 - [x] 0.2 Escribir el README inicial: problema, usuario, alcance, stack y cómo se ejecutará.
 - [x] 0.3 Crear `.gitignore` y `.env.example`.
 - [x] 0.4 ERD: `docs/erd.png` (reglas en `docs/erd.md`) y `V1_CuotaBabb.sql` validado en PostgreSQL 18.7.
-- [ ] 0.5 Dibujar cuatro wireframes: login, dashboard, clientes, suscripciones y creacion del contrato wireframe.
-- [ ] 0.6 `docs/decisions.md` con las decisiones de la tabla anterior: borrador generado; falta revisarlo y validarlo.
+- [x] 0.5 Wireframes de ejemplo (19) y contrato de wireframes cerrado.
+- [x] 0.6 `docs/decisions.md` con las decisiones de la tabla anterior: validado y commiteado.
 - [ ] 0.7 Configurar el tablero de tareas y las etiquetas del repo.
 
 **Revisión:** la IA revisa el README, el ERD y las decisiones. Tú corriges.
@@ -1099,22 +1099,19 @@ Nunca se recorta:
 
 ## 17. Primer paso
 
-**No empieces por el código.**
+**La fase de diseño está cerrada. Cierra el tablero (0.7) y empieza la Semana 1.**
 
-### Estado a 24/11/2026
+### Estado a 03/12/2026
 
-**Hecho:** repositorio creado, README en inglés y español, `.gitignore`, `.env.example`, ERD (`docs/erd.png`, con las reglas en `docs/erd.md`) y `V1_CuotaBabb.sql` validado en PostgreSQL 18.7.
+**Hecho:** repositorio creado, README en inglés y español, `.gitignore`, `.env.example`, ERD (`docs/erd.png`, con las reglas en `docs/erd.md`), `V1_CuotaBabb.sql` validado en PostgreSQL 18.7, 19 wireframes de ejemplo y `docs/wireframe-contract.md`, `docs/decisions.md` validado, y documentación commiteada y pusheada (`318c601`).
 
 **Pendiente de la Semana 0:**
 
-1. Dibujar los cuatro wireframes: login, dashboard, clientes y suscripciones.
-2. Revisar y validar `docs/decisions.md` (borrador generado).
-3. Configurar el tablero de tareas y las etiquetas del repo (0.7).
-4. Commitear la documentación (plan, READMEs, `docs/` y `V1_CuotaBabb.sql`) en commits pequeños.
+1. Configurar el tablero de tareas y las etiquetas del repo (0.7).
 
 ### Después
 
-Cuando tengas los wireframes y `docs/decisions.md` revisados, pide revisión. La IA te hará preguntas y te señalará huecos. Tú corriges. Solo entonces se pasa al Paso 1.1: levantar PostgreSQL con Docker.
+Con el tablero listo, pasa al Paso 1.1: levantar PostgreSQL con Docker. La Semana 1 incluye Spring Boot 4.1.2, Flyway `V1__auth.sql`, `/api/v1/health`, auth JWT y tenant context; después, tests y CI.
 
 ### Regla final
 
