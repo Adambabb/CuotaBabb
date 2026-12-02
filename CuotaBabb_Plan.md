@@ -644,7 +644,7 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 - [x] 0.4 ERD: `docs/erd.png` (reglas en `docs/erd.md`) y `V1_CuotaBabb.sql` validado en PostgreSQL 18.7.
 - [x] 0.5 Wireframes de ejemplo (19) y contrato de wireframes cerrado.
 - [x] 0.6 `docs/decisions.md` con las decisiones de la tabla anterior: validado y commiteado.
-- [ ] 0.7 Configurar el tablero de tareas y las etiquetas del repo.
+- [x] 0.7 Configurar el tablero de tareas y las etiquetas del repo.
 
 **Revisión:** la IA revisa el README, el ERD y las decisiones. Tú corriges.
 
@@ -1099,19 +1099,17 @@ Nunca se recorta:
 
 ## 17. Primer paso
 
-**La fase de diseño está cerrada. Cierra el tablero (0.7) y empieza la Semana 1.**
+**La fase de diseño está cerrada. Empieza la Semana 1.**
 
 ### Estado a 03/12/2026
 
-**Hecho:** repositorio creado, README en inglés y español, `.gitignore`, `.env.example`, ERD (`docs/erd.png`, con las reglas en `docs/erd.md`), `V1_CuotaBabb.sql` validado en PostgreSQL 18.7, 19 wireframes de ejemplo y `docs/wireframe-contract.md`, `docs/decisions.md` validado, y documentación commiteada y pusheada (`318c601`).
+**Hecho:** repositorio creado, README en inglés y español, `.gitignore`, `.env.example`, ERD (`docs/erd.png`, con las reglas en `docs/erd.md`), `V1_CuotaBabb.sql` validado en PostgreSQL 18.7, 19 wireframes de ejemplo y `docs/wireframe-contract.md`, `docs/decisions.md` validado, tablero y etiquetas configurados, y documentación commiteada y pusheada (`318c601`).
 
-**Pendiente de la Semana 0:**
-
-1. Configurar el tablero de tareas y las etiquetas del repo (0.7).
+**Semana 0:** cerrada.
 
 ### Después
 
-Con el tablero listo, pasa al Paso 1.1: levantar PostgreSQL con Docker. La Semana 1 incluye Spring Boot 4.1.2, Flyway `V1__auth.sql`, `/api/v1/health`, auth JWT y tenant context; después, tests y CI.
+El tablero está listo; pasa al Paso 1.1: levantar PostgreSQL con Docker. La Semana 1 incluye Spring Boot 4.1.2, Flyway `V1__auth.sql`, `/api/v1/health`, auth JWT y tenant context; después, tests y CI.
 
 ### Regla final
 
