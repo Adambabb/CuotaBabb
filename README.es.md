@@ -63,14 +63,15 @@ Pymes de servicios de 1 a 30 empleados:
 - Multi-sucursal.
 - Microservicios, Kafka o Kubernetes.
 - IA dentro del producto.
+- Integraciones con contabilidad.
 
 ## Stack previsto
 
 | Capa | Tecnología |
 |---|---|
-| Backend | Java 21, Spring Boot 4.x, Spring Security, JPA/Hibernate |
+| Backend | Java 21 LTS, Spring Boot 4.1.2, Spring Security, JPA/Hibernate |
 | API | REST, Bean Validation, springdoc OpenAPI |
-| Base de datos | PostgreSQL 17, Flyway |
+| Base de datos | PostgreSQL 18.7, Flyway |
 | Pagos | Stripe Checkout y webhooks en modo test |
 | Frontend | React 19, TypeScript, Vite, React Router, TanStack Query |
 | Estilos | Tailwind CSS 4 |
@@ -89,13 +90,22 @@ subscription / payment / dashboard / audit / demo / common
 
 Multitenancy con esquema compartido y `tenant_id` en todas las tablas de negocio. El tenant se obtiene siempre del usuario autenticado, nunca del cuerpo de la petición.
 
+## Modelo de datos
+
+![Modelo de datos de CuotaBabb](docs/erd.png)
+
+Nueve tablas de PostgreSQL con multitenancy de esquema compartido. Las reglas de integridad que el diagrama no muestra (checks, comportamiento de `ON DELETE`, aislamiento entre tenants) están en [docs/erd.md](docs/erd.md).
+
 ## Estructura prevista
 
 ```text
 CuotaBabb/
 ├── backend/            # API Spring Boot
 ├── frontend/           # Aplicación React
-├── docs/               # ERD, decisiones y documentación
+├── docs/
+│   ├── erd.png         # Diagrama del modelo de datos
+│   ├── erd.md          # Reglas de integridad
+│   └── decisions.md    # Decisiones de diseño
 ├── .env.example
 ├── .gitignore
 ├── docker-compose.yml
@@ -112,7 +122,10 @@ Pendiente de implementación. El plan de arranque está en [CuotaBabb_Plan.md](.
 ## Documentación
 
 - [Plan de proyecto y aprendizaje](./CuotaBabb_Plan.md)
-- `docs/` se irá completando con el ERD, las decisiones técnicas y los wireframes.
+- [Modelo de datos y reglas de integridad](docs/erd.md)
+- [Decisiones de diseño](docs/decisions.md)
+- [Contrato para el wireframe](./docs/wireframe-contract.md)
+- `V1_CuotaBabb.sql` es el borrador del esquema hasta que se convierta en migraciones de Flyway.
 
 ## Licencia
 

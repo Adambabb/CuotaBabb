@@ -2,7 +2,7 @@
 
 > **Documento de trabajo, no código.**
 > CuotaBabb se construye desde cero. La IA planifica, revisa y pregunta; **Adam escribe el código**.
-> Última actualización: 14/11/2026.
+> Última actualización: 24/11/2026.
 
 ---
 
@@ -178,6 +178,11 @@ El producto es **horizontal en el modelo** (clientes, planes, suscripciones, pag
 | Documentación | README principal en inglés + `README.es.md`; plan interno en español | Alcance internacional y comodidad local |
 | Despliegue | Backend + Postgres gestionado; frontend estático | Bajo coste y suficiente para el portfolio |
 | Check-in | Fuera del MVP | Es lo único que huele a gimnasio |
+| Datos fiscales (`tax_id`) | Fuera del MVP | Es el NIF/CIF para facturas; entra junto con la facturación |
+| Usuarios y empresas | Una cuenta de login por tenant, sin `memberships` | Mantiene simple el modelo y el aislamiento del MVP |
+| Usuario con dos empresas | Dos cuentas con emails independientes | Limitación asumida y documentada |
+| Diagrama ERD | Imagen `docs/erd.png`; si no coincide con el SQL, manda el SQL | Se ve en cualquier sitio y sirve para el portfolio y el vídeo |
+| Fuente de verdad del esquema | `V1_CuotaBabb.sql` hasta que existan las migraciones; después, las migraciones Flyway | Evita mantener dos esquemas a la vez |
 
 ### Sobre el nombre y la estética
 
@@ -194,7 +199,7 @@ El producto es **horizontal en el modelo** (clientes, planes, suscripciones, pag
 
 | Lenguaje | Uso |
 |---|---|
-| **Java 21** | Backend, lógica de dominio, API REST |
+| **Java 21 LTS (Temurin)** | Backend, lógica de dominio, API REST |
 | **TypeScript** | Frontend React con tipado |
 | **SQL** | Esquema, consultas, índices, constraints |
 | **YAML** | Configuración, Docker Compose, CI |
@@ -212,13 +217,13 @@ Python no se usa en CuotaBabb. Python ya está demostrado en ReproBabb.
 
 ### Backend
 
-- **Java 21 LTS**.
-- **Spring Boot 4.x**.
+- **Java 21 LTS (Temurin)**.
+- **Spring Boot 4.1.2**.
 - **Spring Web MVC** para la API REST.
 - **Spring Security** para autenticación y autorización.
 - **Spring Data JPA / Hibernate** para persistencia.
 - **Bean Validation** para validar entrada.
-- **PostgreSQL 17**.
+- **PostgreSQL 18.7**.
 - **Flyway** para migraciones.
 - **springdoc OpenAPI** para documentar la API.
 - **Maven** con wrapper (`mvnw`).
@@ -251,12 +256,18 @@ Python no se usa en CuotaBabb. Python ya está demostrado en ReproBabb.
 - **Vercel / Netlify** para el frontend.
 - **Stripe CLI** para probar webhooks en local.
 
-### Versiones
+### Versiones fijadas
 
-- Fijar versiones en `pom.xml`, `package.json` y la imagen de PostgreSQL.
-- No usar `latest` en producción.
-- Antes de empezar, comprobar la versión estable actual y anotarla en el README.
-- Si una versión da problemas, bajar a la última estable compatible, no a una beta.
+- **Java 21 LTS (Temurin)**: soporte gratuito hasta diciembre de 2029.
+- **Spring Boot 4.1.2**.
+- **PostgreSQL 18.7**.
+- **React 19**, **TypeScript**, **Vite** y **Tailwind CSS 4**.
+
+Fijarlas en `pom.xml`, `package.json` y la imagen de PostgreSQL. No usar `latest` en producción. Si una versión da problemas, bajar a la última estable compatible, no a una beta.
+
+### ¿Por qué Java 21?
+
+Java 21 es una LTS con adopción mayoritaria en ofertas y tutoriales de DAM, y Spring Boot 4.1.2 la soporta sin problemas. Temurin mantiene soporte gratuito hasta diciembre de 2029. Java 25 es la LTS más reciente, pero 21 reduce la fricción en entrevistas y se defiende sin explicación adicional.
 
 ### Lo que NO se añade al principio
 
@@ -375,69 +386,79 @@ Reglas:
 
 **`tenants`**
 
-- `id` UUID.
+- `id` UUID generado en Java con `@UuidGenerator`.
 - `name`.
 - `slug` único.
-- `status`.
+- `status`: `ACTIVE`, `SUSPENDED`.
 - `is_demo`.
-- `created_at`, `updated_at`.
+- `created_at`, `updated_at` con JPA auditing.
 
 **`users`**
 
-- `id` UUID.
+- `id` UUID generado en Java con `@UuidGenerator`.
 - `tenant_id`.
-- `email` único.
+- `name`.
+- `email` único global mediante `LOWER(email)`; la app normaliza a minúsculas.
+- Una cuenta pertenece a un solo tenant (sin `memberships`): el mismo email no se puede registrar en dos empresas.
 - `password_hash`.
 - `role`: `OWNER`, `MANAGER`, `STAFF`.
-- `status`.
-- `created_at`, `updated_at`.
+- `status`: `ACTIVE`, `INACTIVE`.
+- `last_login_at`.
+- `created_at`, `updated_at` con JPA auditing.
+
+**`refresh_tokens`**
+
+- `id` UUID.
+- `user_id` con `ON DELETE CASCADE`.
+- `token_hash` único.
+- `expires_at`, `revoked_at`, `created_at`, `last_used_at`.
+- `replaced_by_token_id` opcional con `ON DELETE SET NULL` para la rotación.
 
 **`customers`**
 
-- `id` UUID.
+- `id` UUID generado en Java con `@UuidGenerator`.
 - `tenant_id`.
-- Nombre y apellidos.
-- Email y teléfono.
-- `status`.
+- `name` como nombre completo; no hay `last_name`.
+- `email` y `phone`.
+- `status`: `ACTIVE`, `INACTIVE`.
 - Notas.
 - `deleted_at` para baja lógica.
-- Único `(tenant_id, email)` entre los no borrados.
+- Único por tenant con `LOWER(email)` entre los no borrados; el email se puede reutilizar tras la baja.
 
 **`service_plans`**
 
-- `id` UUID.
+- `id` UUID generado en Java con `@UuidGenerator`.
 - `tenant_id`.
-- `name`, `description`.
+- `name` único por tenant, `description`.
 - `price_cents`.
 - `billing_period`: `MONTHLY`, `QUARTERLY`, `YEARLY`.
-- `status`.
+- `status`: `ACTIVE`, `INACTIVE`.
 
 **`subscriptions`**
 
-- `id` UUID.
-- `tenant_id`.
-- `customer_id`.
-- `plan_id`.
+- `id` UUID generado en Java con `@UuidGenerator`.
+- `tenant_id`, `customer_id`, `service_plan_id`.
+- `price_cents` como precio congelado al dar de alta.
 - `status`: `ACTIVE`, `PAST_DUE`, `CANCELLED`, `EXPIRED`.
-- `start_date`, `end_date`, `next_billing_date`.
-- `cancel_at_period_end`.
-- Solo una suscripción `ACTIVE` por cliente.
+- `start_date`, `next_billing_date`, `end_date`, `cancelled_at`.
+- No existe `cancel_at_period_end`: la cancelación es inmediata mediante `end_date` y `cancelled_at`.
+- Una sola suscripción vigente por cliente: índice único parcial `WHERE status IN ('ACTIVE','PAST_DUE')`.
 
 **`payments`**
 
-- `id` UUID.
-- `tenant_id`.
-- `subscription_id`.
-- `amount_cents`, `currency`.
+- `id` UUID generado en Java con `@UuidGenerator`.
+- `tenant_id`, `subscription_id`.
+- `amount_cents`, `currency` en ISO 4217 con `VARCHAR(3)` y CHECK.
 - `method`: `CASH`, `CARD`, `TRANSFER`, `STRIPE`.
 - `status`: `PENDING`, `PAID`, `FAILED`, `REFUNDED`.
-- `paid_at`.
-- IDs de Stripe.
+- `paid_at` obligatorio cuando el estado es `PAID` o `REFUNDED`.
+- `stripe_checkout_session_id` y `stripe_payment_intent_id` únicos.
 - Nunca guardar datos de tarjeta.
 
 **`stripe_events`**
 
-- `stripe_event_id` único.
+- `id` UUID; `stripe_event_id` único.
+- `tenant_id` opcional.
 - `type`.
 - `payload` JSONB.
 - `processed_at`.
@@ -445,25 +466,40 @@ Reglas:
 
 **`audit_logs`**
 
-- `tenant_id`.
-- `user_id`.
+- `id` UUID; `tenant_id` obligatorio.
+- `user_id` opcional.
 - `action`.
 - `entity_type`, `entity_id`.
-- `metadata` JSONB.
+- `details` JSONB.
+- `ip_address`.
 - `created_at`.
 
 ### Constraints que no se negocian
 
 - Todas las tablas de negocio tienen `tenant_id`.
-- Las claves foráneas de negocio incluyen el tenant o se validan en servicio.
-- Email de usuario único.
-- Email de cliente único dentro del tenant.
+- Las FKs de negocio usan `NO ACTION`; no se usan FKs compuestas `(id, tenant_id)` en el MVP.
+- `users.email`: único global mediante `LOWER(email)`; la app normaliza a minúsculas.
+- `customers.email`: único por tenant entre no borrados mediante `LOWER(email)`; se puede reutilizar tras la baja lógica.
+- `service_plans.name`: único por tenant; `service_plans.status`: `ACTIVE`/`INACTIVE`.
 - Precios y duraciones no negativos.
-- Una sola suscripción activa por cliente.
-- `stripe_event_id` único.
-- `stripe_checkout_session_id` único.
-- Borrado lógico solo donde tenga sentido.
-- `updated_at` actualizado por trigger o por la aplicación, no a mano en cada consulta.
+- Una sola suscripción vigente por cliente: índice único parcial `WHERE status IN ('ACTIVE','PAST_DUE')`; `PAST_DUE` bloquea una nueva `ACTIVE`.
+- No existe `cancel_at_period_end`; la cancelación es inmediata con `end_date`/`cancelled_at`.
+- `payments.currency`: `VARCHAR(3)` con formato ISO 4217.
+- `stripe_event_id`, `stripe_checkout_session_id` y `stripe_payment_intent_id` únicos.
+- `updated_at`: JPA auditing (`@CreationTimestamp`/`@UpdateTimestamp`) con `DEFAULT NOW()` como respaldo; sin trigger de PostgreSQL.
+- UUID generados en Java con `@UuidGenerator`.
+- Borrado lógico solo en `customers`.
+- RLS de PostgreSQL: mejora posterior, no MVP.
+
+### Revisión del esquema: puntos abiertos
+
+`V1_CuotaBabb.sql` está validado en PostgreSQL 18.7 y basta para empezar. Estos puntos no bloquean la Semana 1: se deciden al escribir la migración de cada tabla. Una migración ya aplicada no se edita; si algo cambia después, se crea una migración nueva.
+
+- **`V1__auth.sql`:** poner nombre a las claves primarias (`pk_tenants`, etc.), como exige la regla de nombres.
+- **`V3__service_plans.sql`:** decidir si `name` es único sin distinguir mayúsculas (hoy `Mensual` y `mensual` conviven).
+- **`V4__subscriptions.sql`:** exigir `cancelled_at` y `end_date` cuando el estado es `CANCELLED`, y decidir si se congela también `billing_period` (hoy solo se congela `price_cents`).
+- **`V5__payments.sql`:** exigir que los ids de Stripe solo existan si `method = 'STRIPE'`, y decidir si un pago debe indicar qué periodo cubre.
+- **Índices:** revisar cuáles sobran (`idx_service_plans_tenant_id` e `idx_subscriptions_tenant_id_customer_id` son prefijo de otro índice), cuáles faltan (`service_plan_id` no encabeza ninguno) y qué consulta justifica `stripe_events (tenant_id, type)`. Los índices del dashboard (clientes por estado, suscripciones por fecha, pagos por estado y fecha de pago, auditoría por fecha) se deciden cuando existan las consultas, mirando su `EXPLAIN`. Para «próximos vencimientos» la fecha relevante parece ser `next_billing_date`, no `end_date`. Si hacen falta, irán en una migración posterior.
 
 ---
 
@@ -596,18 +632,19 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 
 ## 9. Roadmap paso a paso
 
-> Tiempo estimado: **5-6 semanas a tiempo parcial**. Si aprendes React sobre la marcha, añade 1-2 semanas. Si te retrasas, recorta alcance; no amplíes el plazo.
+> Tiempo estimado: **8-10 semanas naturales a tiempo parcial**. El roadmap tiene 7 bloques (Semana 0 a Semana 6); "Semana N" es el orden de los bloques, no una semana de calendario, y cada bloque suele llevar algo más de una semana. Si aprendes React sobre la marcha, añade 1-2 semanas. Si te retrasas, recorta alcance; no amplíes el plazo.
 
 ### Semana 0 — Decisiones y arranque
 
 **Objetivo:** tener claro qué se construye y un repositorio limpio.
 
-- [ ] 0.1 Crear el repositorio `CuotaBabb` en GitHub.
-- [ ] 0.2 Escribir el README inicial: problema, usuario, alcance, stack y cómo se ejecutará.
-- [ ] 0.3 Crear `.gitignore` y `.env.example`.
-- [ ] 0.4 Dibujar el ERD y cuatro wireframes: login, dashboard, clientes, suscripciones.
-- [ ] 0.5 Escribir `docs/decisions.md` con las decisiones de la tabla anterior.
-- [ ] 0.6 Configurar el tablero de tareas y las etiquetas del repo.
+- [x] 0.1 Crear el repositorio `CuotaBabb` en GitHub.
+- [x] 0.2 Escribir el README inicial: problema, usuario, alcance, stack y cómo se ejecutará.
+- [x] 0.3 Crear `.gitignore` y `.env.example`.
+- [x] 0.4 ERD: `docs/erd.png` (reglas en `docs/erd.md`) y `V1_CuotaBabb.sql` validado en PostgreSQL 18.7.
+- [ ] 0.5 Dibujar cuatro wireframes: login, dashboard, clientes, suscripciones y creacion del contrato wireframe.
+- [ ] 0.6 `docs/decisions.md` con las decisiones de la tabla anterior: borrador generado; falta revisarlo y validarlo.
+- [ ] 0.7 Configurar el tablero de tareas y las etiquetas del repo.
 
 **Revisión:** la IA revisa el README, el ERD y las decisiones. Tú corriges.
 
@@ -619,8 +656,8 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 
 **Objetivo:** un usuario puede registrarse, entrar, refrescar sesión y salir; cada empresa queda aislada.
 
-- [ ] 1.1 Levantar PostgreSQL con Docker Compose.
-- [ ] 1.2 Crear el proyecto Spring Boot con Maven Wrapper y Java 21.
+- [ ] 1.1 Levantar PostgreSQL 18.7 con Docker Compose.
+- [ ] 1.2 Crear el proyecto Spring Boot 4.1.2 con Maven Wrapper y Java 21 LTS (Temurin).
 - [ ] 1.3 Configurar perfiles `local` y `test`, variables de entorno y Flyway.
 - [ ] 1.4 Crear la migración inicial de `tenants`, `users` y `refresh_tokens`.
 - [ ] 1.5 Crear entidades, repositorios y DTOs de tenant y usuario.
@@ -629,6 +666,7 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 - [ ] 1.8 Configurar Spring Security y el filtro JWT.
 - [ ] 1.9 Implementar el contexto de tenant.
 - [ ] 1.10 Añadir tests de aislamiento, token inválido y roles.
+- [ ] 1.11 CI mínimo: workflow de GitHub Actions que ejecuta `./mvnw verify` en cada push.
 
 **Revisión:** la IA revisa el modelo, el flujo de tokens, la configuración de seguridad y los tests.
 
@@ -714,9 +752,9 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 **Objetivo:** el proyecto está online y se puede probar.
 
 - [ ] 5.1 Tests unitarios de servicios críticos.
-- [ ] 5.2 Tests de integración con Testcontainers.
+- [ ] 5.2 Completar los tests de integración con Testcontainers (migraciones desde cero y flujos críticos).
 - [ ] 5.3 Test E2E del flujo principal.
-- [ ] 5.4 GitHub Actions: backend, frontend y migraciones.
+- [ ] 5.4 Ampliar el CI de la Semana 1: frontend, migraciones desde cero y build de la imagen Docker.
 - [ ] 5.5 Dockerfile multi-stage del backend.
 - [ ] 5.6 Desplegar PostgreSQL y backend.
 - [ ] 5.7 Desplegar el frontend.
@@ -736,7 +774,7 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 **Objetivo:** que el proyecto se entienda y se pueda defender.
 
 - [ ] 6.1 README final con problema, arquitectura, decisiones, seguridad, demo y límites.
-- [ ] 6.2 Diagrama de arquitectura y ERD.
+- [ ] 6.2 Diagrama de arquitectura; comprobar que el ERD sigue coincidiendo con las migraciones.
 - [ ] 6.3 Capturas y GIF.
 - [ ] 6.4 Vídeo de 2-3 minutos.
 - [ ] 6.5 Caso de estudio en tu portfolio.
@@ -746,6 +784,21 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 - [ ] 6.9 Revisar que no haya secretos ni datos reales.
 
 **Hecho cuando:** puedes explicar el proyecto en 2 minutos y responder 10 preguntas técnicas sin mirar el código.
+
+### Migraciones Flyway
+
+Cuando exista `backend/`, el esquema se trocea en migraciones versionadas bajo `backend/src/main/resources/db/migration/`. Las migraciones se crean cada semana, cuando llega la tabla que contienen: en la Semana 1 solo `V1__auth.sql`. Hasta que existan, `V1_CuotaBabb.sql` es el esquema de referencia; desde entonces mandan las migraciones, y el borrador se borra o se conserva como documentación (se decide en la Semana 1). No confundirlo con una migración: Flyway exige dos guiones bajos (`V1__auth.sql`) y ese archivo lleva uno.
+
+| Migración | Contenido |
+|---|---|
+| `V1__auth.sql` | `tenants`, `users`, `refresh_tokens` |
+| `V2__customers.sql` | `customers` |
+| `V3__service_plans.sql` | `service_plans` |
+| `V4__subscriptions.sql` | `subscriptions` |
+| `V5__payments.sql` | `payments` y `stripe_events` |
+| `V6__audit_logs.sql` | `audit_logs` |
+
+Reglas: sin `CREATE TABLE IF NOT EXISTS`; identificadores y constraints con nombre; FKs de negocio `NO ACTION`; `ON DELETE CASCADE` solo en `refresh_tokens.user_id`; `ON DELETE SET NULL` en `refresh_tokens.replaced_by_token_id`, `stripe_events.tenant_id` y `audit_logs.user_id`. Los UUID se generan en Java con `@UuidGenerator` y `updated_at` se gestiona con JPA auditing. Los puntos abiertos del esquema están en la sección 6.
 
 ---
 
@@ -788,15 +841,16 @@ Si un bug llega a producción, primero se escribe un test que lo reproduce; desp
 
 ### Variables de entorno
 
-- `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
-- `JWT_SECRET`.
+- `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_PORT`, `DB_URL`.
+- `SERVER_PORT`.
+- `JWT_SECRET`, `JWT_ACCESS_TOKEN_MINUTES`, `JWT_REFRESH_TOKEN_DAYS`.
 - `CORS_ALLOWED_ORIGINS`.
 - `STRIPE_SECRET_KEY` de test.
 - `STRIPE_WEBHOOK_SECRET` de test.
 - `DEMO_SEED`.
 - `APP_BASE_URL`.
 
-Nunca se commitea el `.env` real.
+Los valores de ejemplo están en `.env.example`. Nunca se commitea el `.env` real.
 
 ### Demo
 
@@ -880,6 +934,7 @@ Debe incluir:
 ### Preguntas de entrevista
 
 - ¿Por qué monolito modular y no microservicios?
+- ¿Por qué Java 21 LTS y no la versión más reciente?
 - ¿Cómo garantizas que un tenant no vea otro?
 - ¿Por qué `tenant_id` desde el JWT?
 - ¿Qué pasa si el token caduca?
@@ -956,7 +1011,7 @@ No esperes a terminar CuotaBabb para solicitar prácticas. ReproBabb ya es un pr
 
 ### Acciones
 
-- [ ] Actualizar el CV con ReproBabb y "CuotaBabb en desarrollo" solo cuando exista repo.
+- [ ] Actualizar el CV con ReproBabb y "CuotaBabb (en desarrollo)" con el enlace al repo, sin afirmar funcionalidad que aún no exista.
 - [ ] Actualizar LinkedIn.
 - [ ] Revisar la lista `Empresas_Practicas_DAM_Adam.txt`.
 - [ ] Aplicar a 5-10 empresas por semana.
@@ -995,10 +1050,8 @@ Si una semana se retrasa, se recorta en este orden:
 
 1. Auditoría avanzada.
 2. i18n.
-3. Email.
-4. QR/check-in.
-5. Stripe Checkout (se queda el pago manual).
-6. Animaciones.
+3. Animaciones y pulido visual.
+4. Stripe Checkout (se queda el pago manual).
 
 Nunca se recorta:
 
@@ -1048,22 +1101,20 @@ Nunca se recorta:
 
 **No empieces por el código.**
 
-### Hoy
+### Estado a 24/11/2026
 
-1. Lee este plan y marca lo que quieras cambiar.
-2. Confirma el alcance del MVP.
-3. Crea el repositorio `CuotaBabb`.
-4. Escribe el README inicial con:
-   - problema;
-   - usuario;
-   - alcance;
-   - stack;
-   - cómo se ejecutará.
-5. Dibuja el ERD y los cuatro wireframes.
+**Hecho:** repositorio creado, README en inglés y español, `.gitignore`, `.env.example`, ERD (`docs/erd.png`, con las reglas en `docs/erd.md`) y `V1_CuotaBabb.sql` validado en PostgreSQL 18.7.
+
+**Pendiente de la Semana 0:**
+
+1. Dibujar los cuatro wireframes: login, dashboard, clientes y suscripciones.
+2. Revisar y validar `docs/decisions.md` (borrador generado).
+3. Configurar el tablero de tareas y las etiquetas del repo (0.7).
+4. Commitear la documentación (plan, READMEs, `docs/` y `V1_CuotaBabb.sql`) en commits pequeños.
 
 ### Después
 
-Cuando tengas el README y el ERD, pide revisión. La IA te hará preguntas y te señalará huecos. Tú corriges. Solo entonces se pasa al Paso 1.1: levantar PostgreSQL con Docker.
+Cuando tengas los wireframes y `docs/decisions.md` revisados, pide revisión. La IA te hará preguntas y te señalará huecos. Tú corriges. Solo entonces se pasa al Paso 1.1: levantar PostgreSQL con Docker.
 
 ### Regla final
 

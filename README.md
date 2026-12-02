@@ -63,14 +63,15 @@ Service SMBs with 1 to 30 employees:
 - Multiple locations.
 - Microservices, Kafka or Kubernetes.
 - AI inside the product.
+- Accounting integrations.
 
 ## Planned stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Java 21, Spring Boot 4.x, Spring Security, JPA/Hibernate |
+| Backend | Java 21 LTS, Spring Boot 4.1.2, Spring Security, JPA/Hibernate |
 | API | REST, Bean Validation, springdoc OpenAPI |
-| Database | PostgreSQL 17, Flyway |
+| Database | PostgreSQL 18.7, Flyway |
 | Payments | Stripe Checkout and webhooks in test mode |
 | Frontend | React 19, TypeScript, Vite, React Router, TanStack Query |
 | Styling | Tailwind CSS 4 |
@@ -89,13 +90,22 @@ subscription / payment / dashboard / audit / demo / common
 
 Shared-schema multitenancy with `tenant_id` on every business table. The tenant is always derived from the authenticated user, never from the request body.
 
+## Data model
+
+![CuotaBabb data model](docs/erd.png)
+
+Nine PostgreSQL tables with shared-schema multitenancy. Integrity rules the diagram cannot show (checks, `ON DELETE` behaviour, tenant isolation) are listed in [docs/erd.md](docs/erd.md) (Spanish).
+
 ## Planned structure
 
 ```text
 CuotaBabb/
 ├── backend/            # Spring Boot API
 ├── frontend/           # React application
-├── docs/               # ERD, decisions and documentation
+├── docs/
+│   ├── erd.png         # Data model diagram
+│   ├── erd.md          # Integrity rules (Spanish)
+│   └── decisions.md    # Design decisions (Spanish)
 ├── .env.example
 ├── .gitignore
 ├── docker-compose.yml
@@ -112,7 +122,10 @@ Pending implementation. The startup plan is available in [CuotaBabb_Plan.md](./C
 ## Documentation
 
 - [Project and learning plan](./CuotaBabb_Plan.md) (Spanish)
-- `docs/` will contain the ERD, technical decisions and wireframes.
+- [Data model and integrity rules](docs/erd.md) (Spanish)
+- [Design decisions](docs/decisions.md) (Spanish)
+- [Wireframe Contract](./docs/wireframe-contract.md) (Spanish)
+- `V1_CuotaBabb.sql` is the draft schema until it becomes Flyway migrations.
 
 ## License
 
