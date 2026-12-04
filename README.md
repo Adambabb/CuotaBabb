@@ -115,9 +115,42 @@ CuotaBabb/
 └── CuotaBabb_Plan.md
 ```
 
-## Getting started
+## Local development
 
-Pending implementation. The startup plan is available in [CuotaBabb_Plan.md](./CuotaBabb_Plan.md) (Spanish).
+### Database (Docker)
+
+1. Copy the environment template and set a local password:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Start PostgreSQL 18.7:
+
+   ```bash
+   docker compose up -d
+   ```
+
+3. Check that the container is healthy:
+
+   ```bash
+   docker compose ps
+   ```
+
+4. Connect to the database:
+
+   ```bash
+   docker compose exec db psql -U cuotababb -d cuotababb
+   ```
+
+5. Stop it:
+
+   ```bash
+   docker compose down      # keeps data
+   docker compose down -v   # deletes the database volume
+   ```
+
+Spring Boot will be added in the next step.
 
 ## Documentation
 

@@ -115,9 +115,42 @@ CuotaBabb/
 └── CuotaBabb_Plan.md
 ```
 
-## Puesta en marcha
+## Desarrollo local
 
-Pendiente de implementación. El plan de arranque está en [CuotaBabb_Plan.md](./CuotaBabb_Plan.md).
+### Base de datos (Docker)
+
+1. Copia la plantilla de variables y pon una contraseña local:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Arranca PostgreSQL 18.7:
+
+   ```bash
+   docker compose up -d
+   ```
+
+3. Comprueba que el contenedor está sano:
+
+   ```bash
+   docker compose ps
+   ```
+
+4. Conéctate a la base de datos:
+
+   ```bash
+   docker compose exec db psql -U cuotababb -d cuotababb
+   ```
+
+5. Páralo:
+
+   ```bash
+   docker compose down      # conserva los datos
+   docker compose down -v   # borra el volumen de la base de datos
+   ```
+
+Spring Boot se añadirá en el siguiente paso.
 
 ## Documentación
 

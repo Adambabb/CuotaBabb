@@ -656,7 +656,7 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 
 **Objetivo:** un usuario puede registrarse, entrar, refrescar sesión y salir; cada empresa queda aislada.
 
-- [ ] 1.1 Levantar PostgreSQL 18.7 con Docker Compose.
+- [x] 1.1 Levantar PostgreSQL 18.7 con Docker Compose.
 - [ ] 1.2 Crear el proyecto Spring Boot 4.1.2 con Maven Wrapper y Java 21 LTS (Temurin).
 - [ ] 1.3 Configurar perfiles `local` y `test`, variables de entorno y Flyway.
 - [ ] 1.4 Crear la migración inicial de `tenants`, `users` y `refresh_tokens`.
