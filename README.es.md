@@ -6,7 +6,7 @@ CuotaBabb es un SaaS multiempresa para que pequeñas empresas de servicios gesti
 
 [English](README.md) | **Español**
 
-> **Estado:** en desarrollo. Todavía no hay código de aplicación.
+> **Estado:** desarrollo temprano. El esqueleto del backend está listo; las funcionalidades de negocio y el frontend aún están pendientes.
 > **Plan del proyecto:** [CuotaBabb_Plan.md](./CuotaBabb_Plan.md)
 
 ---

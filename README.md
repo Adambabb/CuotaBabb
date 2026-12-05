@@ -6,7 +6,7 @@ CuotaBabb is a multi-tenant SaaS that helps small service businesses manage cust
 
 **English** | [Español](README.es.md)
 
-> **Status:** early development. Application code has not been written yet.
+> **Status:** early development. Backend scaffolding is in place; business features and frontend are still pending.
 > **Project plan (Spanish):** [CuotaBabb_Plan.md](./CuotaBabb_Plan.md)
 
 ---
