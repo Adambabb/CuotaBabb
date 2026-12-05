@@ -218,7 +218,7 @@ Python no se usa en CuotaBabb. Python ya está demostrado en ReproBabb.
 ### Backend
 
 - **Java 21 LTS (Temurin)**.
-- **Spring Boot 4.1.2**.
+- **Spring Boot 4.1.3**.
 - **Spring Web MVC** para la API REST.
 - **Spring Security** para autenticación y autorización.
 - **Spring Data JPA / Hibernate** para persistencia.
@@ -259,7 +259,7 @@ Python no se usa en CuotaBabb. Python ya está demostrado en ReproBabb.
 ### Versiones fijadas
 
 - **Java 21 LTS (Temurin)**: soporte gratuito hasta diciembre de 2029.
-- **Spring Boot 4.1.2**.
+- **Spring Boot 4.1.3**.
 - **PostgreSQL 18.7**.
 - **React 19**, **TypeScript**, **Vite** y **Tailwind CSS 4**.
 
@@ -267,7 +267,7 @@ Fijarlas en `pom.xml`, `package.json` y la imagen de PostgreSQL. No usar `latest
 
 ### ¿Por qué Java 21?
 
-Java 21 es una LTS con adopción mayoritaria en ofertas y tutoriales de DAM, y Spring Boot 4.1.2 la soporta sin problemas. Temurin mantiene soporte gratuito hasta diciembre de 2029. Java 25 es la LTS más reciente, pero 21 reduce la fricción en entrevistas y se defiende sin explicación adicional.
+Java 21 es una LTS con adopción mayoritaria en ofertas y tutoriales de DAM, y Spring Boot 4.1.3 la soporta sin problemas. Temurin mantiene soporte gratuito hasta diciembre de 2029. Java 25 es la LTS más reciente, pero 21 reduce la fricción en entrevistas y se defiende sin explicación adicional.
 
 ### Lo que NO se añade al principio
 
@@ -657,8 +657,8 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 **Objetivo:** un usuario puede registrarse, entrar, refrescar sesión y salir; cada empresa queda aislada.
 
 - [x] 1.1 Levantar PostgreSQL 18.7 con Docker Compose.
-- [ ] 1.2 Crear el proyecto Spring Boot 4.1.2 con Maven Wrapper y Java 21 LTS (Temurin).
-- [ ] 1.3 Configurar perfiles `local` y `test`, variables de entorno y Flyway.
+- [x] 1.2 Crear el proyecto Spring Boot 4.1.3 con Maven Wrapper y Java 21 LTS (Temurin).
+- [] 1.3 Configurar perfiles `local` y `test`, variables de entorno y Flyway.
 - [ ] 1.4 Crear la migración inicial de `tenants`, `users` y `refresh_tokens`.
 - [ ] 1.5 Crear entidades, repositorios y DTOs de tenant y usuario.
 - [ ] 1.6 Implementar registro de empresa + propietario.
@@ -1109,7 +1109,7 @@ Nunca se recorta:
 
 ### Después
 
-El tablero está listo; pasa al Paso 1.1: levantar PostgreSQL con Docker. La Semana 1 incluye Spring Boot 4.1.2, Flyway `V1__auth.sql`, `/api/v1/health`, auth JWT y tenant context; después, tests y CI.
+El tablero está listo; pasa al Paso 1.1: levantar PostgreSQL con Docker. La Semana 1 incluye Spring Boot 4.1.3, Flyway `V1__auth.sql`, `/api/v1/health`, auth JWT y tenant context; después, tests y CI.
 
 ### Regla final
 

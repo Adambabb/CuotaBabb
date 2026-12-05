@@ -69,7 +69,7 @@ Service SMBs with 1 to 30 employees:
 
 | Layer | Technology |
 |---|---|
-| Backend | Java 21 LTS, Spring Boot 4.1.2, Spring Security, JPA/Hibernate |
+| Backend | Java 21 LTS, Spring Boot 4.1.3, Spring Security, JPA/Hibernate |
 | API | REST, Bean Validation, springdoc OpenAPI |
 | Database | PostgreSQL 18.7, Flyway |
 | Payments | Stripe Checkout and webhooks in test mode |
@@ -150,7 +150,36 @@ CuotaBabb/
    docker compose down -v   # deletes the database volume
    ```
 
-Spring Boot will be added in the next step.
+### Backend (Spring Boot)
+
+The backend uses the same `.env` as Docker, but Spring Boot does not load it automatically. Load the variables in your shell before starting (PowerShell):
+
+```powershell
+Get-Content .env | ForEach-Object {
+  if ($_ -match '^\s*([A-Za-z_][A-Za-z0-9_]*)=(.*)$') {
+    Set-Item -Path "Env:$($matches[1])" -Value $matches[2]
+  }
+}
+```
+
+Then:
+
+```bash
+cd backend
+./mvnw spring-boot:run
+```
+
+On Windows PowerShell use `.\mvnw.cmd spring-boot:run`. The `local` profile is active by default.
+
+Run the tests with:
+
+```bash
+./mvnw test
+```
+
+On Windows PowerShell use `.\mvnw.cmd test`. Tests use the `test` profile and H2.
+
+In Eclipse, add the same variables to the run configuration.
 
 ## Documentation
 

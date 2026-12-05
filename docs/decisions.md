@@ -36,7 +36,7 @@
 - **24/11/2026 · Cuándo se crean las migraciones.** Cada una llega con su semana; en la Semana 1 solo `V1__auth.sql`. Una migración ya aplicada no se edita: se crea otra.
 - **24/11/2026 · Índices del dashboard.** Se deciden cuando existan las consultas, mirando su `EXPLAIN`, y no antes.
 - **02/12/2026 · First Steps.** Se añade `tenants.first_steps_completed_at`; el backend lo marca al alcanzar 4/4 y el bloque no vuelve. El contrato y el SQL quedan alineados.
--  **02/12/2026 · Versiones.** Java 21, Spring Boot 4.1.2, PostgreSQL 18.7
+-  **02/12/2026 · Versiones.** Java 21, Spring Boot 4.1.3, PostgreSQL 18.7
 
 ## Pendiente de decidir
 
