@@ -10,3 +10,7 @@ spring:
     open-in-view: false
   flyway:
     enabled: false
+
+##Secrets
+JWT_SECRET: test-secret-test-secret-test-secret-123456
+JWT_ACCESS_TOKEN_MINUTES: 15
