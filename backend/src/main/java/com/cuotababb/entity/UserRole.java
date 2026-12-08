@@ -1,5 +1,5 @@
 package com.cuotababb.entity;
 
-public enum UsersRoleStatus {
+public enum UserRole {
     OWNER, MANAGER, STAFF
 }

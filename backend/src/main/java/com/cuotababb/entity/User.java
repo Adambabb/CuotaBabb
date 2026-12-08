@@ -1,6 +1,7 @@
 package com.cuotababb.entity;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
@@ -33,11 +34,11 @@ public class User {
 	
 	@Enumerated(EnumType.STRING)
 	@Column(name="role",nullable = false,length = 20)
-	private UsersRoleStatus role;
+	private UserRole role;
 	
 	@Enumerated(EnumType.STRING)
 	@Column(name="status",nullable = false,length = 20)
-	private UsersStatus status;
+	private UserStatus status;
 	
 	@Column(name="last_login_at",nullable = true)
 	private Instant lastLoginAt;
@@ -54,14 +55,14 @@ public class User {
 		
 	}
 
-	public User(Tenant tenant, String name, String email, String passwordHash, UsersRoleStatus role) {
+	public User(Tenant tenant, String name, String email, String passwordHash, UserRole role) {
 		super();
 		this.tenant = tenant;
 		this.name = name;
 		this.email = email;
 		this.passwordHash = passwordHash;
 		this.role = role;
-		this.status = UsersStatus.ACTIVE;
+		this.status = UserStatus.ACTIVE;
 	}
 
 	public Tenant getTenant() {
@@ -96,19 +97,19 @@ public class User {
 		this.passwordHash = passwordHash;
 	}
 
-	public UsersRoleStatus getRole() {
+	public UserRole getRole() {
 		return role;
 	}
 
-	public void setRole(UsersRoleStatus role) {
+	public void setRole(UserRole role) {
 		this.role = role;
 	}
 
-	public UsersStatus getStatus() {
+	public UserStatus getStatus() {
 		return status;
 	}
 
-	public void setStatus(UsersStatus status) {
+	public void setStatus(UserStatus status) {
 		this.status = status;
 	}
 
@@ -136,6 +137,14 @@ public class User {
 		return createdAt;
 	}
 
+	
+	@PrePersist
+	@PreUpdate
+	private void normalizeEmail() {
+	    if (email != null) {
+	        email = email.trim().toLowerCase(Locale.ROOT);
+	    }
+	}
 	
 }
 

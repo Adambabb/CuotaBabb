@@ -1,5 +1,5 @@
 package com.cuotababb.entity;
 
-public enum UsersStatus {
+public enum UserStatus {
     ACTIVE, INACTIVE
 }
