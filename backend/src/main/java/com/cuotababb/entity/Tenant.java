@@ -25,7 +25,7 @@ public class Tenant {
 	
 	@Enumerated(EnumType.STRING)
 	@Column(name="status",nullable = false,length = 20)
-	private Status status;
+	private TenantStatus status;
 	
 	@Column(name="is_demo",nullable = false)
 	private boolean isDemo;
@@ -49,7 +49,7 @@ public class Tenant {
 		super();
 		this.name = name;
 		this.slug = slug;
-		this.status = Status.ACTIVE;
+		this.status = TenantStatus.ACTIVE;
 		this.isDemo = isDemo;
 		this.firstStepsCompletedAt = firstStepsCompletedAt;
 	}
@@ -70,11 +70,11 @@ public class Tenant {
 		this.slug = slug;
 	}
 
-	public Status getStatus() {
+	public TenantStatus getStatus() {
 		return status;
 	}
 
-	public void setStatus(Status status) {
+	public void setStatus(TenantStatus status) {
 		this.status = status;
 	}
 

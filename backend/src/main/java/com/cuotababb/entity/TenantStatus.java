@@ -1,5 +1,5 @@
 package com.cuotababb.entity;
 
-public enum Status {
+public enum TenantStatus {
     ACTIVE, SUSPENDED
 }
