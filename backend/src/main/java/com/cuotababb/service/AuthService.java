@@ -1,6 +1,7 @@
 package com.cuotababb.service;
 
 import java.util.Locale;
+import java.util.Optional;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -8,11 +9,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.cuotababb.dto.auth.AuthResponse;
 import com.cuotababb.dto.auth.AuthResult;
+import com.cuotababb.dto.auth.LoginRequest;
 import com.cuotababb.dto.auth.RegisterRequest;
 import com.cuotababb.entity.Tenant;
 import com.cuotababb.entity.User;
 import com.cuotababb.entity.UserRole;
+import com.cuotababb.entity.UserStatus;
 import com.cuotababb.exceptions.EmailAlreadyUsedException;
+import com.cuotababb.exceptions.InvalidCredentialsException;
 import com.cuotababb.exceptions.SlugAlreadyUsedException;
 import com.cuotababb.exceptions.SlugEmptyException;
 import com.cuotababb.repository.TenantRepository;
@@ -20,6 +24,7 @@ import com.cuotababb.repository.UserRepository;
 import com.cuotababb.security.JwtService;
 
 import java.text.Normalizer;
+import java.time.Instant;
 
 @Service
 public class AuthService {
@@ -78,6 +83,34 @@ public class AuthService {
 		
 		return result;
 		
+	}
+	
+	@Transactional
+	public AuthResult login(LoginRequest login) {
+		String email=login.email().trim().toLowerCase(Locale.ROOT);
+		
+    	Optional<User> storedUser=users.findByEmail(email);
+    	
+    	if (storedUser.isEmpty()) {
+    		throw new InvalidCredentialsException();
+    	}else if (!passEncoder.matches(login.password(), storedUser.get().getPasswordHash())) {
+    		throw new InvalidCredentialsException();
+		} else if (storedUser.get().getStatus()!=UserStatus.ACTIVE) {
+    		throw new InvalidCredentialsException();
+		}
+    	
+    	storedUser.get().setLastLoginAt(Instant.now());
+    	
+    	String accessToken=jwt.generateAccessToken(storedUser.get().getId().toString(), storedUser.get().getTenant().getId().toString(), storedUser.get().getRole());
+    	
+		AuthResponse response=new AuthResponse(accessToken,"Bearer",jwt.accessTokenTtlSeconds());
+    	
+		String refresh=refreshTokens.issue(storedUser.get());
+		
+    	AuthResult result=new AuthResult(response,refresh);
+    	
+    	return result;
+
 	}
 
 	

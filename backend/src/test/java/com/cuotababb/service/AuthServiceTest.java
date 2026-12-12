@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
@@ -17,11 +18,14 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.cuotababb.dto.auth.AuthResult;
+import com.cuotababb.dto.auth.LoginRequest;
 import com.cuotababb.dto.auth.RegisterRequest;
 import com.cuotababb.entity.RefreshToken;
 import com.cuotababb.entity.Tenant;
 import com.cuotababb.entity.User;
 import com.cuotababb.entity.UserRole;
+import com.cuotababb.entity.UserStatus;
+import com.cuotababb.exceptions.InvalidCredentialsException;
 import com.cuotababb.repository.TenantRepository;
 import com.cuotababb.repository.UserRepository;
 import com.cuotababb.security.JwtService;
@@ -51,7 +55,7 @@ public class AuthServiceTest {
     private RefreshTokenService refreshTokens;
 
     @Test
-    void authServiceRegistersUser() {
+    public void authServiceRegistersUser() {
         RegisterRequest request = new RegisterRequest("Adam", "adam@gmail.com", "helloAdam", "acme");
 
         AuthResult result = service.register(request);
@@ -83,5 +87,74 @@ public class AuthServiceTest {
         Optional<RefreshToken> storedRefresh = refreshTokens.validate(result.refreshToken());
         assertTrue(storedRefresh.isPresent());
         assertEquals(user.getId(), storedRefresh.orElseThrow().getUser().getId());
+    }
+    
+    @Test
+    public void loginFailsWhenEmailDoesNotExist() {
+    	
+    	LoginRequest login=new LoginRequest("missing-user@example.com", "helloAdam");
+    	    	
+    	assertThrows(InvalidCredentialsException.class, ()->service.login(login));
+    }
+    
+    @Test
+    public void loginFailsWhenPasswordIsIncorrect() {
+    	
+    	Tenant tenant=new Tenant("acme", "acme-slug", false);
+    	tenants.save(tenant);
+		String hash=passEncoder.encode("helloAdam");
+    	User user = new User(tenant,"Adam", "wrong-password@example.com",hash, UserRole.OWNER);
+    	users.save(user);
+    	
+    	LoginRequest login=new LoginRequest("wrong-password@example.com", "fakePassword");
+    	    	
+    	assertThrows(InvalidCredentialsException.class, ()->service.login(login));
+    }
+    
+    @Test
+    public void loginFailsWhenUserIsInactive() {
+    	
+    	Tenant tenant=new Tenant("acme", "acme-slug", false);
+    	tenants.save(tenant);
+		String hash=passEncoder.encode("helloAdam");
+    	User user = new User(tenant,"Adam", "adam@gmail.com",hash, UserRole.OWNER);
+    	user.setStatus(UserStatus.INACTIVE);
+    	users.save(user);
+    	
+    	LoginRequest login=new LoginRequest("adam@gmail.com", "helloAdam");
+    	    	
+    	assertThrows(InvalidCredentialsException.class, ()->service.login(login));
+    }
+    
+    @Test
+    public void loginCompleted() {
+    	
+    	Tenant tenant=new Tenant("acme", "acme-slug", false);
+    	tenants.save(tenant);
+		String hash=passEncoder.encode("helloAdam");
+    	User user = new User(tenant,"Adam", "adam@gmail.com",hash, UserRole.OWNER);
+    	users.save(user);
+    	
+    	Instant beforeLogin = Instant.now();
+    
+    	LoginRequest login=new LoginRequest("adam@gmail.com", "helloAdam");
+    	
+    	AuthResult result=service.login(login);
+    	
+    	User loggedUser = users.findByEmail("adam@gmail.com").orElseThrow();
+    	
+        AccessTokenClaims claims = jwt.parseAccessToken(result.response().accessToken());
+    	
+        assertEquals(user.getId().toString(), claims.userId());
+        assertEquals(tenant.getId().toString(), claims.tenantId());
+        assertEquals(UserRole.OWNER.name(), claims.role());
+        assertTrue(claims.expiresAt().isAfter(Instant.now()));
+        
+        assertNotNull(loggedUser.getLastLoginAt());
+        assertFalse(loggedUser.getLastLoginAt().isBefore(beforeLogin));
+        
+        assertNotNull(result.refreshToken());
+        assertTrue(refreshTokens.validate(result.refreshToken()).isPresent());
+    	
     }
 }
