@@ -45,13 +45,12 @@ public class Tenant {
 		
 	}
 
-	public Tenant(String name, String slug, boolean isDemo, Instant firstStepsCompletedAt) {
+	public Tenant(String name, String slug, boolean isDemo) {
 		super();
 		this.name = name;
 		this.slug = slug;
 		this.status = TenantStatus.ACTIVE;
 		this.isDemo = isDemo;
-		this.firstStepsCompletedAt = firstStepsCompletedAt;
 	}
 
 	public String getName() {

@@ -10,6 +10,8 @@ import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.cuotababb.entity.UserRole;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -32,7 +34,11 @@ public class JwtService {
         this.accessTokenTtl = Duration.ofMinutes(ttlMinutes);
     }
 
-    public String generateAccessToken(String userId, String tenantId, String role) {
+    public long accessTokenTtlSeconds() {
+    	return accessTokenTtl.toSeconds();
+    }
+    
+    public String generateAccessToken(String userId, String tenantId, UserRole role) {
         Instant now = Instant.now();
 
         return Jwts.builder()
@@ -66,4 +72,5 @@ public class JwtService {
             String role,
             Instant expiresAt) {
     }
+    
 }

@@ -20,7 +20,8 @@
 | Idioma de commits | Inglés | Historial legible y estándar |
 | Documentación | README principal en inglés + `README.es.md`; plan interno en español | Alcance internacional y comodidad local |
 | Despliegue | Backend + Postgres gestionado; frontend estático | Bajo coste y suficiente para el portfolio |
-| Usuarios y empresas | Una cuenta de login por tenant, sin `memberships` | Mantiene simple el modelo y el aislamiento del MVP |
+| Usuarios y empresas | Un tenant puede tener varios usuarios; cada usuario pertenece a un solo tenant, sin `memberships`. El primer usuario es `OWNER` y gestiona al resto. | Mantiene simple el modelo y el aislamiento del MVP, pero permite crecimiento. |
+| Alta de usuarios | El registro público crea un tenant nuevo y su primer `OWNER` en una transacción. Los `MANAGER` y `STAFF` los crea un `OWNER` dentro del tenant; nunca eligen tenant ni rol. | Evita tenants huérfanos y escalada de privilegios. |
 | Usuario con dos empresas | Dos cuentas con emails independientes | Limitación asumida y documentada |
 | Diagrama ERD | Imagen `docs/erd.png`; si no coincide con el SQL, manda el SQL | Se ve en cualquier sitio y sirve para el portfolio y el vídeo |
 | First Steps | Persistir `tenants.first_steps_completed_at`; se marca al llegar a 4/4 y el bloque no vuelve | Mantiene el contrato y evita que reaparezca al cambiar los datos |
@@ -37,6 +38,8 @@
 - **24/11/2026 · Índices del dashboard.** Se deciden cuando existan las consultas, mirando su `EXPLAIN`, y no antes.
 - **02/12/2026 · First Steps.** Se añade `tenants.first_steps_completed_at`; el backend lo marca al alcanzar 4/4 y el bloque no vuelve. El contrato y el SQL quedan alineados.
 -  **02/12/2026 · Versiones.** Java 21, Spring Boot 4.1.3, PostgreSQL 18.7
+- **09/12/2026 · Usuarios por tenant.** Se corrige la decisión anterior: un tenant puede tener varios usuarios con roles `OWNER`, `MANAGER` y `STAFF`; cada usuario pertenece a un solo tenant y el email sigue siendo único global. El primer usuario es `OWNER` y gestiona al resto. No hay cambios de esquema.
+- **09/12/2026 · Alta de usuarios.** El registro público es alta de empresa + `OWNER` y se ejecuta en una transacción. Los `MANAGER` y `STAFF` se crean desde Ajustes por un `OWNER`; el login es común y el tenant/rol salen del usuario autenticado, no del formulario.
 
 ## Pendiente de decidir
 

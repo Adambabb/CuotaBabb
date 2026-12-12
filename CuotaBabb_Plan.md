@@ -179,7 +179,7 @@ El producto es **horizontal en el modelo** (clientes, planes, suscripciones, pag
 | Despliegue | Backend + Postgres gestionado; frontend estático | Bajo coste y suficiente para el portfolio |
 | Check-in | Fuera del MVP | Es lo único que huele a gimnasio |
 | Datos fiscales (`tax_id`) | Fuera del MVP | Es el NIF/CIF para facturas; entra junto con la facturación |
-| Usuarios y empresas | Una cuenta de login por tenant, sin `memberships` | Mantiene simple el modelo y el aislamiento del MVP |
+| Usuarios y empresas | Un tenant puede tener varios usuarios; cada usuario pertenece a un solo tenant, sin `memberships`. El primer usuario es `OWNER` y gestiona al resto. | Mantiene simple el modelo y el aislamiento del MVP, pero permite crecimiento. |
 | Usuario con dos empresas | Dos cuentas con emails independientes | Limitación asumida y documentada |
 | Diagrama ERD | Imagen `docs/erd.png`; si no coincide con el SQL, manda el SQL | Se ve en cualquier sitio y sirve para el portfolio y el vídeo |
 | Fuente de verdad del esquema | `V1_CuotaBabb.sql` hasta que existan las migraciones; después, las migraciones Flyway | Evita mantener dos esquemas a la vez |
@@ -599,6 +599,13 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 - Logout revoca el refresh token.
 - Nunca guardar tokens en `localStorage` si se puede evitar.
 
+### Alta de usuarios
+
+- El registro público crea un tenant nuevo y su primer `OWNER` en una sola transacción. No acepta `tenant_id` ni `role`.
+- Los usuarios `MANAGER` y `STAFF` los crea un `OWNER` desde Ajustes > Usuarios, dentro del tenant existente. El `tenant_id` sale del JWT.
+- El login es común a todos los roles: el tenant y el rol se obtienen del usuario autenticado, no del formulario.
+- Un `STAFF` no crea tenants ni usuarios. Si usa el registro público, crea otra empresa; no se une a una existente.
+
 ### Autorización
 
 - Roles `OWNER`, `MANAGER`, `STAFF`.
@@ -661,7 +668,7 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 - [x] 1.3 Configurar perfiles `local` y `test`, variables de entorno y Flyway.
 - [x] 1.4 Crear la migración inicial de `tenants`, `users` y `refresh_tokens`.
 - [ ] 1.5 Crear entidades, repositorios y DTOs de tenant y usuario.
-- [ ] 1.6 Implementar registro de empresa + propietario.
+- [ ] 1.6 Implementar registro de empresa + propietario (tenant + `OWNER` en una transacción).
 - [ ] 1.7 Implementar login, refresh y logout.
 - [ ] 1.8 Configurar Spring Security y el filtro JWT.
 - [ ] 1.9 Implementar el contexto de tenant.
