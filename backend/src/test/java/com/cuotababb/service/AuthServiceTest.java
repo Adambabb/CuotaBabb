@@ -1,5 +1,6 @@
 package com.cuotababb.service;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -224,4 +225,37 @@ public class AuthServiceTest {
     	assertThrows(RefreshTokenException.class,() ->service.refresh(raw));
 
     }
+    
+    @Test
+    public void logout() {
+    	Tenant tenant=new Tenant("acme", "acme-slug", false);
+    	tenants.save(tenant);
+		String hash=passEncoder.encode("helloAdam");
+    	User user = new User(tenant,"Adam", "adam@gmail.com",hash, UserRole.OWNER);
+    	users.save(user);
+    	
+    	String raw = refreshTokens.issue(user);
+    	assertTrue(refreshTokens.validate(raw).isPresent());
+
+    	service.logout(raw);
+    	assertTrue(refreshTokens.validate(raw).isEmpty());
+    	
+    	assertDoesNotThrow(() -> service.logout(raw));
+    	
+    }
+    
+    @Test
+    public void logoutNull() {
+
+    	assertDoesNotThrow(() -> service.logout(null));
+    	
+    }
+    
+    @Test
+    public void logoutEmpty() {
+
+    	assertDoesNotThrow(() -> service.logout(""));
+    	
+    }
+    
 }

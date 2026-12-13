@@ -117,7 +117,7 @@ public class AuthService {
 	@Transactional
 	public AuthResult refresh(String rawRefreshToken) {
 		
-		if (rawRefreshToken.isEmpty()) {
+		if (rawRefreshToken == null || rawRefreshToken.isEmpty()) {
 			throw new RefreshTokenException();
 		}
 		
@@ -132,6 +132,15 @@ public class AuthService {
 		AuthResult result= new AuthResult(response,rotatedRefreshToken.newRefreshToken());
 		
 		return result;
+	}
+	
+	@Transactional
+	public void logout(String rawRefreshToken) {
+		
+		if( rawRefreshToken != null && !rawRefreshToken.isBlank()) {
+			refreshTokens.revokeToken(rawRefreshToken);
+		}
+		
 	}
 
 	
