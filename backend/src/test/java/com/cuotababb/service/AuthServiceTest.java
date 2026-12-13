@@ -26,6 +26,7 @@ import com.cuotababb.entity.User;
 import com.cuotababb.entity.UserRole;
 import com.cuotababb.entity.UserStatus;
 import com.cuotababb.exceptions.InvalidCredentialsException;
+import com.cuotababb.exceptions.RefreshTokenException;
 import com.cuotababb.repository.TenantRepository;
 import com.cuotababb.repository.UserRepository;
 import com.cuotababb.security.JwtService;
@@ -156,5 +157,71 @@ public class AuthServiceTest {
         assertNotNull(result.refreshToken());
         assertTrue(refreshTokens.validate(result.refreshToken()).isPresent());
     	
+    }
+    
+    @Test
+    public void refreshCorrect() {
+    	
+    	Tenant tenant=new Tenant("acme", "acme-slug", false);
+    	tenants.save(tenant);
+		String hash=passEncoder.encode("helloAdam");
+    	User user = new User(tenant,"Adam", "adam@gmail.com",hash, UserRole.OWNER);
+    	users.save(user);
+    
+    	LoginRequest login=new LoginRequest("adam@gmail.com", "helloAdam");
+    	
+    	AuthResult result=service.login(login);
+        AccessTokenClaims claims = jwt.parseAccessToken(result.response().accessToken());
+    	
+    	AuthResult newResult=service.refresh(result.refreshToken());
+        AccessTokenClaims newClaims = jwt.parseAccessToken(newResult.response().accessToken());
+        
+        assertEquals(claims.userId(), newClaims.userId());
+        assertEquals(claims.tenantId(), newClaims.tenantId());
+        assertEquals(claims.role(), newClaims.role());
+        assertTrue(refreshTokens.validate(result.refreshToken()).isEmpty());
+        assertTrue(refreshTokens.validate(newResult.refreshToken()).isPresent());
+
+    }
+    
+    @Test
+    public void refreshIncorrect() {
+    	
+    	assertThrows(RefreshTokenException.class,() ->service.refresh(""));
+
+    }
+    
+    @Test
+    public void refreshReused() {
+
+    	Tenant tenant=new Tenant("acme", "acme-slug", false);
+    	tenants.save(tenant);
+		String hash=passEncoder.encode("helloAdam");
+    	User user = new User(tenant,"Adam", "adam@gmail.com",hash, UserRole.OWNER);
+    	users.save(user);
+    
+    	LoginRequest login=new LoginRequest("adam@gmail.com", "helloAdam");
+    	
+    	AuthResult result=service.login(login);
+    	
+    	service.refresh(result.refreshToken());
+        
+    	assertThrows(RefreshTokenException.class,() ->service.refresh(result.refreshToken()));
+
+    }
+    
+    @Test
+    public void refreshRevoked() {
+    	Tenant tenant=new Tenant("acme", "acme-slug", false);
+    	tenants.save(tenant);
+		String hash=passEncoder.encode("helloAdam");
+    	User user = new User(tenant,"Adam", "adam@gmail.com",hash, UserRole.OWNER);
+    	users.save(user);
+    	String raw = refreshTokens.issue(user);
+    	
+    	refreshTokens.revokeToken(raw);
+        
+    	assertThrows(RefreshTokenException.class,() ->service.refresh(raw));
+
     }
 }

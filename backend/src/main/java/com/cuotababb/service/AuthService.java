@@ -17,6 +17,7 @@ import com.cuotababb.entity.UserRole;
 import com.cuotababb.entity.UserStatus;
 import com.cuotababb.exceptions.EmailAlreadyUsedException;
 import com.cuotababb.exceptions.InvalidCredentialsException;
+import com.cuotababb.exceptions.RefreshTokenException;
 import com.cuotababb.exceptions.SlugAlreadyUsedException;
 import com.cuotababb.exceptions.SlugEmptyException;
 import com.cuotababb.repository.TenantRepository;
@@ -111,6 +112,26 @@ public class AuthService {
     	
     	return result;
 
+	}
+	
+	@Transactional
+	public AuthResult refresh(String rawRefreshToken) {
+		
+		if (rawRefreshToken.isEmpty()) {
+			throw new RefreshTokenException();
+		}
+		
+		RotatedRefreshToken rotatedRefreshToken= refreshTokens.rotateToken(rawRefreshToken);
+		
+		User user=rotatedRefreshToken.user();
+		
+		String accessToken=jwt.generateAccessToken(user.getId().toString(), user.getTenant().getId().toString(), user.getRole());
+		
+		AuthResponse response=new AuthResponse(accessToken,"Bearer",jwt.accessTokenTtlSeconds());
+		
+		AuthResult result= new AuthResult(response,rotatedRefreshToken.newRefreshToken());
+		
+		return result;
 	}
 
 	
