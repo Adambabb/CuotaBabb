@@ -9,12 +9,14 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Optional;
 
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.cuotababb.entity.RefreshToken;
 import com.cuotababb.entity.User;
 import com.cuotababb.entity.UserStatus;
+import com.cuotababb.exceptions.RefreshTokenException;
 import com.cuotababb.repository.RefreshTokenRepository;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -82,4 +84,42 @@ public class RefreshTokenService {
     		return storedRefreshToken;
     	}
     }
+    
+    @Transactional
+    public void revokeToken(String rawRefreshToken) {
+    	String refreshTokenHash=hashToken(rawRefreshToken);
+    	
+    	Optional<RefreshToken> storedToken=refreshTokens.findByTokenHash(refreshTokenHash);
+    	
+    	if(storedToken.isPresent()) {
+    		if (storedToken.get().getRevokedAt()==null) {
+    			storedToken.get().setRevokedAt(Instant.now());
+			}
+    	}
+
+    }
+
+    
+    @Transactional
+    public  RotatedRefreshToken rotateToken(String rawRefreshToken) {
+        Optional<RefreshToken> oldToken = validate(rawRefreshToken);
+        
+        if (oldToken.isEmpty()){
+        	throw new RefreshTokenException();
+        }
+        
+        Instant now = Instant.now();
+        oldToken.get().setRevokedAt(now);
+        oldToken.get().setLastUsedAt(now);
+        refreshTokens.save(oldToken.get());
+
+        User user = oldToken.get().getUser();
+        String newRefreshToken = issue(user);
+        
+        RefreshToken newToken = refreshTokens.findByTokenHash(hashToken(newRefreshToken)).get();
+        oldToken.get().setReplacedByToken(newToken);
+        
+        return new RotatedRefreshToken(user, newRefreshToken);
+    }
+
 }

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.cuotababb.entity.RefreshToken;
 import com.cuotababb.entity.Tenant;
@@ -163,5 +164,6 @@ public class RefreshTokenServiceTest {
 		assertEquals(service.hashToken("token"), service.hashToken("token"));
 		assertNotEquals(service.hashToken("token"), service.hashToken("otro-token"));
 	}
+	
 
 }
