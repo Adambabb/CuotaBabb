@@ -16,7 +16,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.cuotababb.entity.RefreshToken;
 import com.cuotababb.entity.Tenant;
@@ -46,7 +45,7 @@ public class RefreshTokenServiceTest {
 		String hash=service.hashToken(rawToken);
 		
 		Tenant tenant = new Tenant("Acme", "acme", false);
-        User user = new User(tenant, "Adam", "adam@example.com", "hash", UserRole.OWNER);
+        User user = new User(tenant, "Adam", "adam@example.com", hash, UserRole.OWNER);
         
         RefreshToken stored = new RefreshToken(user, hash, Instant.now().plusSeconds(3600));
         
