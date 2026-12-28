@@ -669,10 +669,10 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 - [x] 1.4 Crear la migración inicial de `tenants`, `users` y `refresh_tokens`.
 - [x] 1.5 Crear entidades, repositorios y DTOs de tenant y usuario.
 - [x] 1.6 Implementar registro de empresa + propietario (tenant + `OWNER` en una transacción).
-- [ ] 1.7 Implementar login, refresh y logout.
-- [ ] 1.8 Configurar Spring Security y el filtro JWT.
-- [ ] 1.9 Implementar el contexto de tenant.
-- [ ] 1.10 Añadir tests de aislamiento, token inválido y roles.
+- [x] 1.7 Implementar login, refresh y logout.
+- [x] 1.8 Configurar Spring Security y el filtro JWT.
+- [x] 1.9 Implementar el contexto de tenant.
+- [x] 1.10 Añadir tests de aislamiento, token inválido y roles.
 - [ ] 1.11 CI mínimo: workflow de GitHub Actions que ejecuta `./mvnw verify` en cada push.
 
 **Revisión:** la IA revisa el modelo, el flujo de tokens, la configuración de seguridad y los tests.
