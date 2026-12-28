@@ -9,8 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class JwtServiceTest {
 
-    private final JwtService jwtService =
-            new JwtService("test-secret-test-secret-test-secret-123456", 15);
+    private final JwtService jwtService =new JwtService("test-secret-test-secret-test-secret-123456", 15);
 
     @Test
     void generatesAndParsesToken() {
