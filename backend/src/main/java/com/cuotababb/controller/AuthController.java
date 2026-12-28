@@ -1,6 +1,7 @@
 package com.cuotababb.controller;
 
 import java.time.Duration;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -8,7 +9,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.ResponseEntity.BodyBuilder;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,8 +19,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cuotababb.dto.auth.AuthResult;
 import com.cuotababb.dto.auth.LoginRequest;
+import com.cuotababb.dto.auth.MeResponse;
 import com.cuotababb.dto.auth.AuthResponse;
 import com.cuotababb.dto.auth.RegisterRequest;
+import com.cuotababb.security.JwtService;
 import com.cuotababb.service.AuthService;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -106,5 +111,10 @@ public class AuthController {
         return ResponseEntity.noContent().build();
 
     }
+    
+    @GetMapping("/me")
+    public ResponseEntity<MeResponse> me(@AuthenticationPrincipal JwtService.AccessTokenClaims claims) {
+    	return ResponseEntity.ok(authService.me(UUID.fromString(claims.userId())));
+	}
     
 }

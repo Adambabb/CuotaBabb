@@ -2,6 +2,7 @@ package com.cuotababb.service;
 
 import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.cuotababb.dto.auth.AuthResponse;
 import com.cuotababb.dto.auth.AuthResult;
 import com.cuotababb.dto.auth.LoginRequest;
+import com.cuotababb.dto.auth.MeResponse;
 import com.cuotababb.dto.auth.RegisterRequest;
 import com.cuotababb.entity.Tenant;
 import com.cuotababb.entity.User;
@@ -141,6 +143,17 @@ public class AuthService {
 			refreshTokens.revokeToken(rawRefreshToken);
 		}
 		
+	}
+	
+	@Transactional(readOnly = true)
+	public MeResponse me(UUID userId) {
+		
+		Optional<User> user=users.findById(userId);
+		
+		if (user.isPresent()) {
+			return MeResponse.from(user.get());
+		}
+		throw new InvalidCredentialsException();
 	}
 
 	
