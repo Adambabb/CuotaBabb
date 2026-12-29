@@ -673,7 +673,7 @@ Un formulario no está terminado si solo funciona en el caso feliz.
 - [x] 1.8 Configurar Spring Security y el filtro JWT.
 - [x] 1.9 Implementar el contexto de tenant.
 - [x] 1.10 Añadir tests de aislamiento, token inválido y roles.
-- [ ] 1.11 CI mínimo: workflow de GitHub Actions que ejecuta `./mvnw verify` en cada push.
+- [x] 1.11 CI mínimo: workflow de GitHub Actions que ejecuta `./mvnw verify` en cada push.
 
 **Revisión:** la IA revisa el modelo, el flujo de tokens, la configuración de seguridad y los tests.
 
@@ -1106,17 +1106,19 @@ Nunca se recorta:
 
 ## 17. Primer paso
 
-**La fase de diseño está cerrada. Empieza la Semana 1.**
+**La Semana 1 está cerrada. Empieza la Semana 2.**
 
-### Estado a 03/12/2026
+### Estado a 29/12/2026
 
-**Hecho:** repositorio creado, README en inglés y español, `.gitignore`, `.env.example`, ERD (`docs/erd.png`, con las reglas en `docs/erd.md`), `V1_CuotaBabb.sql` validado en PostgreSQL 18.7, 19 wireframes de ejemplo y `docs/wireframe-contract.md`, `docs/decisions.md` validado, tablero y etiquetas configurados, y documentación commiteada y pusheada (`318c601`).
+**Hecho:** repositorio creado, README en inglés y español, `.gitignore`, `.env.example`, ERD (`docs/erd.png`, con las reglas en `docs/erd.md`), `V1_CuotaBabb.sql` validado en PostgreSQL 18.7, 19 wireframes de ejemplo y `docs/wireframe-contract.md`, `docs/decisions.md` validado, tablero y etiquetas configurados, y documentación commiteada y pusheada (`318c601`); PostgreSQL 18.7 con Docker, Spring Boot 4.1.3, Flyway `V1__auth.sql`, registro/login/refresh/logout con JWT y refresh token en cookie HttpOnly, tenant context, `/api/v1/me`, `/api/v1/health`, tests y CI con GitHub Actions.
 
 **Semana 0:** cerrada.
 
+**Semana 1:** cerrada.
+
 ### Después
 
-El tablero está listo; pasa al Paso 1.1: levantar PostgreSQL con Docker. La Semana 1 incluye Spring Boot 4.1.3, Flyway `V1__auth.sql`, `/api/v1/health`, auth JWT y tenant context; después, tests y CI.
+Empieza la Semana 2: clientes, planes y suscripciones. Primer paso: 2.1, migración y CRUD de clientes.
 
 ### Regla final
 
